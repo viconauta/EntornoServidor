@@ -3,19 +3,20 @@ session_start();
 
 $_SESSION = [];
 
-if(ini_get('session.use_cookies')) {
+if (ini_get('session.use_cookies')) {
     $p = session_get_cookie_params();
-    setcookie(session_name(),
+    setcookies(
+        session_name(),
         '',
-        time() - 42000,
-        $p['path'],
-        $p['domain'],
-        $p['secure'],
-        $p['httponly']        
+        time() -42000,
+        $_p['path'],
+        $_p['domain'],
+        $_p['secure'],
+        $_p['httponly']
     );
-}
-session_destroy();
 
+    session_destroy();
+}
 header('Location: ../ej7/login.php');
 exit;
 ?>
