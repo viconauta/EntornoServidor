@@ -1,8 +1,8 @@
 <?php
 session_start();
 
+$entrada = $_GET['tema'] ?? '';
 $permitidos = ['claro', 'oscuro'];
-$entrada = $_GET['tema'] ?? null;
 
 if(in_array($entrada, $permitidos, true)) {
     $_SESSION['tema'] = $entrada;
@@ -10,6 +10,7 @@ if(in_array($entrada, $permitidos, true)) {
 
 $temaActual = $_SESSION['tema'] ?? 'claro';
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,7 +19,7 @@ $temaActual = $_SESSION['tema'] ?? 'claro';
     <title>Document</title>
 </head>
 <body>
-    <p>Tema: <?= htmlspecialchars($temaActual, ENT_QUOTES, 'utf-8') ?></p>
+    <p>Tema <?= htmlspecialchars($temaActual, ENT_QUOTES, 'utf-8') ?></p>
     <a href="?tema=claro">Tema claro</a>
     <a href="?tema=oscuro">Tema oscuro</a>
 </body>

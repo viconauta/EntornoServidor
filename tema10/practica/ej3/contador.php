@@ -3,6 +3,7 @@ session_start();
 
 $_SESSION['visitas'] = ($_SESSION['visitas'] ?? 0) + 1;
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

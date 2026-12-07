@@ -1,8 +1,5 @@
 <?php
 session_start();
-
-$nombre = $_SESSION['nombre'] ?? 'invitado';
-$rol = $_SESSION['rol'] ?? 'sin rol';
 ?>
 
 <!DOCTYPE html>
@@ -13,7 +10,7 @@ $rol = $_SESSION['rol'] ?? 'sin rol';
     <title>Document</title>
 </head>
 <body>
-    <p>Nombre: <?= htmlspecialchars($nombre, ENT_QUOTES, 'utf-8') ?></p>
-    <p>Rol: <?= htmlspecialchars($rol, ENT_QUOTES, 'utf-8') ?></p>
+    <p>Nombre: <?= htmlspecialchars($_SESSION['nombre'], ENT_QUOTES, 'utf-8') ?></p>
+    <p>Rol: <?= htmlspecialchars($_SESSION['rol'], ENT_QUOTES,  'utf-8') ?></p>
 </body>
 </html>

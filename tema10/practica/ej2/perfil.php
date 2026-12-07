@@ -3,6 +3,7 @@ session_start();
 
 $nombre = $_SESSION['usuario'] ?? 'Invitado';
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,6 +12,6 @@ $nombre = $_SESSION['usuario'] ?? 'Invitado';
     <title>Document</title>
 </head>
 <body>
-    <p>Nombre: <?= htmlspecialchars($nombre, ENT_QUOTES, 'utf-8'); ?></p>
+    <p>Nombre: <?= htmlspecialchars($nombre, ENT_QUOTES, 'UTF-8') ?></p>
 </body>
 </html>

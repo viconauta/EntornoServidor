@@ -1,17 +1,19 @@
 <?php
 session_start();
 
-$usuario = $_POST['usuario'] ?? '';
-$clave = $POST['clave'] ?? '';
+$entradaUser = $_POST['usuario'] ?? '';
+$entradaClave = $_POST['clave'] ?? '';
 
-if($usuario === 'ana' && $clave === '1234') {
-    session_regenerate_id(true);
+if ($entradaUser === 'ana' && $entradaClave === '1234') {
+    session_regenerate_id();
     $_SESSION['usuario_id'] = 1;
-    $_SESSION['usuario'] = 'ana';
+    $_SESSION['nombre'] = 'Ana';
     $_SESSION['ultimo_acceso'] = time();
-    header('Location: panel.php');
+
+    header('Location: ../ej5/panel.php');
     exit;
 }
 
 header('Location: login.php?error=1');
 exit;
+?>

@@ -1,8 +1,9 @@
 <?php
 session_start();
 
-if(!isset($SESSION['usuario_id'])) {
-    header('Location: login.php');
+if (!isset($_SESSION['usuario_id'])) {
+    header('Location: ../ej7/login.php');
+    exit;
 }
 ?>
 <!DOCTYPE html>

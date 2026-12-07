@@ -1,6 +1,6 @@
 <?php
-$hayError = $_GET['error'] ?? '';
-$expirada = $_GET['expirada'] ?? '';
+
+$error = $_GET['error'] ?? '';
 
 ?>
 <!DOCTYPE html>
@@ -11,11 +11,8 @@ $expirada = $_GET['expirada'] ?? '';
     <title>Document</title>
 </head>
 <body>
-    <?php if($hayError) : ?>
+    <?php if($error) : ?>
         <p>Error login</p>
-    <?php endif; ?>
-    <?php if($expirada) : ?>
-        <p>Sesion expirada</p>
     <?php endif; ?>
 </body>
 </html>
