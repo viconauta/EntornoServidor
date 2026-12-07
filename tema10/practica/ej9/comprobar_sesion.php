@@ -2,17 +2,16 @@
 session_start();
 
 if (!isset($_SESSION['usuario_id'])) {
-    header('Location: ../ej7/login.php');
-    exit;
-}
 
+}
 $tiempoMax = 10 * 60;
+
 $ultimoAcceso = $_SESSION['ultimo_acceso'] ?? time();
 
 if (time() - $ultimoAcceso > $tiempoMax) {
     $_SESSION = [];
-    if (get_ini('sesion.use_cookies')) {
-        $p = session_get_cookies_params();
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
         setcookie(
             session_name(),
             '',
@@ -24,9 +23,9 @@ if (time() - $ultimoAcceso > $tiempoMax) {
         );
     }
     session_destroy();
-    header('Location: ../ej7/login.php?expirada=1');
+    header('Location: ../ej7/login.php');
     exit;
 }
-
 $_SESSION['ultimo_acceso'] = time();
+
 ?>
