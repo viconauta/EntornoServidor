@@ -3,8 +3,11 @@ declare(strict_types=1);
 
 
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/sesion.php';
 require_once __DIR__ . '/plantilla.php';
 require_once __DIR__ . '/modelo_socios.php';
+
+exigir_administrador();
 
 $conexion = null;
 $socios = [];
@@ -28,6 +31,7 @@ if (isset($mensajes_ok[$ok_get])) {
 $form_datos = [
     'id'       => '',
     'nombre'   => '',
+    'dni'      => '',
     'edad'     => '',
     'usuario'  => '',
     'telefono' => '',
@@ -40,6 +44,7 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $accion = obtener_post_cadena('accion');
         $nombre = obtener_post_cadena('nombre');
+        $dni = obtener_post_cadena('dni');
         $edad_texto = obtener_post_cadena('edad');
         $usuario = obtener_post_cadena('usuario');
         $password = obtener_post_cadena('password');
@@ -49,6 +54,9 @@ try {
 
         if ($nombre === '' || mb_strlen($nombre, 'UTF-8') > 100) {
             $errores[] = 'El nombre es obligatorio y no puede superar los 100 caracteres.';
+        }
+        if ($dni === '' || mb_strlen($dni, 'UTF-8') > 20) {
+            $errores[] = 'El DNI es obligatorio y no puede superar los 20 caracteres.';
         }
         if ($edad_val === false || $edad_val < 1 || $edad_val > 120) {
             $errores[] = 'La edad debe ser un número entero entre 1 y 120 años.';
@@ -80,13 +88,14 @@ try {
             }
 
             if (count($errores) === 0 && is_int($edad_val)) {
-                insertar_socio($conexion, $nombre, $edad_val, $usuario, $password, $telefono, $ruta_foto);
+                insertar_socio($conexion, $nombre, $dni, $edad_val, $usuario, $password, $telefono, $ruta_foto);
                 redirigir_prg('socios.php?ok=creado');
             }
 
             $form_datos = [
                 'id'       => '',
                 'nombre'   => $nombre,
+                'dni'      => $dni,
                 'edad'     => $edad_texto,
                 'usuario'  => $usuario,
                 'telefono' => $telefono,
@@ -121,7 +130,7 @@ try {
             }
 
             if (count($errores) === 0 && is_int($id_post) && is_int($edad_val)) {
-                actualizar_socio($conexion, $id_post, $nombre, $edad_val, $usuario, $password, $telefono, $nueva_foto);
+                actualizar_socio($conexion, $id_post, $nombre, $dni, $edad_val, $usuario, $password, $telefono, $nueva_foto);
                 redirigir_prg('socios.php?ok=actualizado');
             }
 
@@ -129,6 +138,7 @@ try {
             $form_datos = [
                 'id'       => is_int($id_post) ? (string) $id_post : '',
                 'nombre'   => $nombre,
+                'dni'      => $dni,
                 'edad'     => $edad_texto,
                 'usuario'  => $usuario,
                 'telefono' => $telefono,
@@ -141,6 +151,7 @@ try {
             $form_datos = [
                 'id'       => (string) $socio_editar['Id'],
                 'nombre'   => (string) $socio_editar['Nombre'],
+                'dni'      => (string) $socio_editar['DNI'],
                 'edad'     => (string) $socio_editar['Edad'],
                 'usuario'  => (string) $socio_editar['usuario'],
                 'telefono' => (string) $socio_editar['Teléfono'],
@@ -187,6 +198,12 @@ mostrar_cabecera('Socios', 'socios', '../');
             <label for="socio-nombre">Nombre completo</label>
             <input type="text" id="socio-nombre" name="nombre" maxlength="100" required
                    value="<?php echo escapar_html($form_datos['nombre']); ?>">
+        </div>
+
+        <div class="campo">
+            <label for="socio-dni">DNI</label>
+            <input type="text" id="socio-dni" name="dni" maxlength="20" required
+                   value="<?php echo escapar_html($form_datos['dni']); ?>">
         </div>
 
         <div class="campo">
@@ -269,6 +286,7 @@ mostrar_cabecera('Socios', 'socios', '../');
                         <th>Foto</th>
                         <th>Id</th>
                         <th>Nombre</th>
+                        <th>DNI</th>
                         <th>Edad</th>
                         <th>Usuario</th>
                         <th>Teléfono</th>
@@ -285,6 +303,7 @@ mostrar_cabecera('Socios', 'socios', '../');
                             </td>
                             <td><?php echo (int) $socio['Id']; ?></td>
                             <td><strong><?php echo escapar_html((string) $socio['Nombre']); ?></strong></td>
+                            <td><?php echo escapar_html((string) $socio['DNI']); ?></td>
                             <td><?php echo (int) $socio['Edad']; ?> años</td>
                             <td><?php echo escapar_html((string) $socio['usuario']); ?></td>
                             <td><?php echo escapar_html((string) $socio['Teléfono']); ?></td>

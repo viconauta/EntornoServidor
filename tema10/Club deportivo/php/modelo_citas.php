@@ -46,6 +46,44 @@ function obtener_citas_dia(mysqli $conexion, string $fecha): array
     return $filas;
 }
 
+function obtener_citas_mes_socio(mysqli $conexion, int $socio_id, int $anio, int $mes): array
+{
+    $sql = 'SELECT c.Fecha, c.Hora, sv.`Descripción` AS nombre_servicio
+            FROM citas c
+            INNER JOIN servicio sv ON c.servicio = sv.Id
+            WHERE c.socio = ? AND YEAR(c.Fecha) = ? AND MONTH(c.Fecha) = ?
+            ORDER BY c.Fecha ASC, c.Hora ASC';
+    $stmt = $conexion->prepare($sql);
+    $stmt->bind_param('iii', $socio_id, $anio, $mes);
+    $stmt->execute();
+
+    $resultado = $stmt->get_result();
+    $filas = $resultado->fetch_all(MYSQLI_ASSOC);
+    $resultado->free();
+    $stmt->close();
+
+    return $filas;
+}
+
+function obtener_citas_dia_socio(mysqli $conexion, int $socio_id, string $fecha): array
+{
+    $sql = 'SELECT c.Fecha, c.Hora, sv.`Descripción` AS nombre_servicio
+            FROM citas c
+            INNER JOIN servicio sv ON c.servicio = sv.Id
+            WHERE c.socio = ? AND c.Fecha = ?
+            ORDER BY c.Hora ASC';
+    $stmt = $conexion->prepare($sql);
+    $stmt->bind_param('is', $socio_id, $fecha);
+    $stmt->execute();
+
+    $resultado = $stmt->get_result();
+    $filas = $resultado->fetch_all(MYSQLI_ASSOC);
+    $resultado->free();
+    $stmt->close();
+
+    return $filas;
+}
+
 function buscar_citas(mysqli $conexion, string $criterio, string $valor): array
 {
     $valor = trim($valor);
@@ -53,12 +91,15 @@ function buscar_citas(mysqli $conexion, string $criterio, string $valor): array
         return [];
     }
 
-    $condicion = match ($criterio) {
-        'socio'    => 's.Nombre LIKE ?',
-        'servicio' => 'sv.`Descripción` LIKE ?',
-        'fecha'    => 'c.Fecha = ?',
-        default    => '',
-    };
+    if ($criterio === 'socio') {
+        $condicion = 's.Nombre LIKE ?';
+    } elseif ($criterio === 'servicio') {
+        $condicion = 'sv.`Descripción` LIKE ?';
+    } elseif ($criterio === 'fecha') {
+        $condicion = 'c.Fecha = ?';
+    } else {
+        $condicion = '';
+    }
 
     if ($condicion === '') {
         return [];

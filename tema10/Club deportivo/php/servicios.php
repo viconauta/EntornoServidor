@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/sesion.php';
 require_once __DIR__ . '/plantilla.php';
 require_once __DIR__ . '/modelo_servicios.php';
 
@@ -30,11 +31,13 @@ $form_datos = [
     'precio'      => '',
 ];
 $modo_edicion = false;
+$es_admin = es_administrador();
 
 try {
     $conexion = conectar_bd();
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        exigir_administrador();
         $accion = obtener_post_cadena('accion');
         $descripcion = obtener_post_cadena('descripcion');
         $duracion_texto = obtener_post_cadena('duracion');
@@ -84,7 +87,7 @@ try {
                 'precio'      => $precio_texto,
             ];
         }
-    } elseif ($editar_id !== null) {
+    } elseif ($editar_id !== null && $es_admin) {
         $servicio_editar = obtener_servicio_por_id($conexion, $editar_id);
         if ($servicio_editar !== null) {
             $modo_edicion = true;
@@ -110,12 +113,15 @@ mostrar_cabecera('Servicios', 'servicios', '../');
 ?>
 
 <div class="cabecera-seccion">
-    <h1>Gestión de Servicios</h1>
-    <p>Administra la oferta de actividades y sesiones del club. Los servicios disponibles no se pueden eliminar.</p>
+    <h1>Servicios del Club</h1>
+    <p><?php echo $es_admin
+        ? 'Administra la oferta de actividades y sesiones del club. Los servicios disponibles no se pueden eliminar.'
+        : 'Consulta la oferta de actividades y sesiones del club.'; ?></p>
 </div>
 
 <?php mostrar_mensajes_estado($mensaje_exito, $errores); ?>
 
+<?php if ($es_admin) : ?>
 <section class="tarjeta" aria-labelledby="titulo-form-servicio">
     <div class="cabecera-bloque cabecera-con-enlace">
         <h2 id="titulo-form-servicio">
@@ -157,6 +163,7 @@ mostrar_cabecera('Servicios', 'servicios', '../');
         </div>
     </form>
 </section>
+<?php endif; ?>
 
 <section class="tarjeta" aria-labelledby="titulo-buscador-servicios">
     <h2 id="titulo-buscador-servicios">Buscar servicio por nombre</h2>
@@ -189,7 +196,9 @@ mostrar_cabecera('Servicios', 'servicios', '../');
                         <th>Descripción</th>
                         <th>Duración</th>
                         <th>Precio</th>
-                        <th>Acciones</th>
+                        <?php if ($es_admin) : ?>
+                            <th>Acciones</th>
+                        <?php endif; ?>
                     </tr>
                 </thead>
                 <tbody>
@@ -199,12 +208,14 @@ mostrar_cabecera('Servicios', 'servicios', '../');
                             <td><strong><?php echo escapar_html((string) $servicio['Descripción']); ?></strong></td>
                             <td><?php echo (int) $servicio['Duración']; ?> min</td>
                             <td><?php echo number_format((float) $servicio['Precio'], 2, ',', '.'); ?> &euro;</td>
-                            <td>
-                                <a class="boton boton-secundario boton-pequeno"
-                                   href="servicios.php?editar=<?php echo (int) $servicio['Id']; ?>">
-                                    Modificar
-                                </a>
-                            </td>
+                            <?php if ($es_admin) : ?>
+                                <td>
+                                    <a class="boton boton-secundario boton-pequeno"
+                                       href="servicios.php?editar=<?php echo (int) $servicio['Id']; ?>">
+                                        Modificar
+                                    </a>
+                                </td>
+                            <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

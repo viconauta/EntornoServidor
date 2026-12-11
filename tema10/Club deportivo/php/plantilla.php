@@ -2,19 +2,37 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/funciones_comunes.php';
+require_once __DIR__ . '/sesion.php';
 
-function mostrar_cabecera(string $titulo, string $seccion_activa, string $prefijo_ruta = ''): void
+function obtener_enlaces_menu(string $prefijo_ruta): array
 {
     $prefijo_php = ($prefijo_ruta === '') ? 'php/' : '';
 
     $menu = [
         'inicio'      => ['texto' => 'Inicio',      'href' => $prefijo_ruta . 'index.php'],
-        'socios'      => ['texto' => 'Socios',      'href' => $prefijo_php . 'socios.php'],
         'servicios'   => ['texto' => 'Servicios',   'href' => $prefijo_php . 'servicios.php'],
         'testimonios' => ['texto' => 'Testimonios', 'href' => $prefijo_php . 'testimonios.php'],
-        'noticias'    => ['texto' => 'Noticias',    'href' => $prefijo_php . 'noticias.php'],
-        'citas'       => ['texto' => 'Citas',       'href' => $prefijo_php . 'citas.php'],
     ];
+
+    if (!isset($_SESSION['usuario_id'])) {
+        $menu['acceder'] = ['texto' => 'Acceder', 'href' => $prefijo_php . 'acceder.php'];
+    } elseif (es_administrador()) {
+        $menu['socios'] = ['texto' => 'Socios', 'href' => $prefijo_php . 'socios.php'];
+        $menu['noticias'] = ['texto' => 'Noticias', 'href' => $prefijo_php . 'noticias.php'];
+        $menu['citas'] = ['texto' => 'Citas', 'href' => $prefijo_php . 'citas.php'];
+    } else {
+        $menu['noticias'] = ['texto' => 'Noticias', 'href' => $prefijo_php . 'noticias.php'];
+        $menu['datos'] = ['texto' => 'Mis datos personales', 'href' => $prefijo_php . 'datos_personales.php'];
+        $menu['mis_citas'] = ['texto' => 'Mis citas', 'href' => $prefijo_php . 'mis_citas.php'];
+    }
+
+    return $menu;
+}
+
+function mostrar_cabecera(string $titulo, string $seccion_activa, string $prefijo_ruta = ''): void
+{
+    $prefijo_php = ($prefijo_ruta === '') ? 'php/' : '';
+    $menu = obtener_enlaces_menu($prefijo_ruta);
     ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -47,6 +65,12 @@ function mostrar_cabecera(string $titulo, string $seccion_activa, string $prefij
                     <?php endforeach; ?>
                 </ul>
             </nav>
+            <?php if (isset($_SESSION['usuario_id'])) : ?>
+                <a class="boton boton-secundario boton-pequeno"
+                   href="<?php echo escapar_html($prefijo_php); ?>cerrar_sesion.php">
+                    Cerrar sesión de <?php echo escapar_html((string) $_SESSION['nombre']); ?>
+                </a>
+            <?php endif; ?>
         </div>
     </header>
 
@@ -56,7 +80,7 @@ function mostrar_cabecera(string $titulo, string $seccion_activa, string $prefij
 
 function mostrar_pie(string $prefijo_ruta = ''): void
 {
-    $prefijo_php = ($prefijo_ruta === '') ? 'php/' : '';
+    $menu = obtener_enlaces_menu($prefijo_ruta);
     ?>
     </main>
 
@@ -67,12 +91,11 @@ function mostrar_pie(string $prefijo_ruta = ''): void
                 <p>Aplicación web de gestión interna en PHP 8.2+ y MySQL (DWES).</p>
             </div>
             <div class="pie-enlaces">
-                <a href="<?php echo escapar_html($prefijo_ruta); ?>index.php">Inicio</a>
-                <a href="<?php echo escapar_html($prefijo_php); ?>socios.php">Socios</a>
-                <a href="<?php echo escapar_html($prefijo_php); ?>servicios.php">Servicios</a>
-                <a href="<?php echo escapar_html($prefijo_php); ?>testimonios.php">Testimonios</a>
-                <a href="<?php echo escapar_html($prefijo_php); ?>noticias.php">Noticias</a>
-                <a href="<?php echo escapar_html($prefijo_php); ?>citas.php">Citas</a>
+                <?php foreach ($menu as $enlace) : ?>
+                    <a href="<?php echo escapar_html($enlace['href']); ?>">
+                        <?php echo escapar_html($enlace['texto']); ?>
+                    </a>
+                <?php endforeach; ?>
             </div>
             <p class="pie-copy">&copy; <?php echo date('Y'); ?> Club Deportivo Atlántida. Todos los derechos reservados.</p>
         </div>

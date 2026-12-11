@@ -3,8 +3,11 @@ declare(strict_types=1);
 
 
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/sesion.php';
 require_once __DIR__ . '/plantilla.php';
 require_once __DIR__ . '/modelo_noticias.php';
+
+exigir_acceso();
 
 $conexion = null;
 $noticia = null;

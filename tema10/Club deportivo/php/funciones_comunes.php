@@ -30,7 +30,9 @@ function validar_fecha(string $fecha): bool
         return false;
     }
 
-    [$anio, $mes, $dia] = $partes;
+    $anio = $partes[0];
+    $mes = $partes[1];
+    $dia = $partes[2];
     if (
         mb_strlen($anio, 'UTF-8') !== 4 ||
         mb_strlen($mes, 'UTF-8') !== 2 ||
@@ -79,7 +81,10 @@ function formatear_fecha_es(string $fecha): string
         return $fecha;
     }
 
-    [$anio, $mes, $dia] = explode('-', $fecha);
+    $partes = explode('-', $fecha);
+    $anio = $partes[0];
+    $mes = $partes[1];
+    $dia = $partes[2];
     $marca = mktime(0, 0, 0, (int) $mes, (int) $dia, (int) $anio);
     return $marca !== false ? date('d/m/Y', $marca) : $fecha;
 }
@@ -106,7 +111,11 @@ function obtener_nombre_mes_es(int $mes): string
         12 => 'Diciembre',
     ];
 
-    return $meses[$mes] ?? '';
+    if (isset($meses[$mes])) {
+        return $meses[$mes];
+    }
+
+    return '';
 }
 
 function subir_imagen(array $archivo, string $subcarpeta, bool $obligatoria = true): array

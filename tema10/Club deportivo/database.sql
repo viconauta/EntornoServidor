@@ -18,7 +18,8 @@ USE club_deportivo;
 CREATE TABLE socio (
     Id INT AUTO_INCREMENT PRIMARY KEY,
     Nombre VARCHAR(100) NOT NULL,
-    Edad INT NOT NULL,
+    DNI VARCHAR(20) NOT NULL DEFAULT '',
+    Edad INT DEFAULT NULL,
     usuario VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     `Teléfono` VARCHAR(20) NOT NULL,
@@ -87,13 +88,19 @@ CREATE TABLE citas (
 -- ============================================================================
 
 -- Socios (la contraseña de ejemplo para todos es 'socio123', almacenada con password_hash)
+SET @modo_sql_anterior = @@sql_mode;
+SET SESSION sql_mode = CONCAT(@@sql_mode, ',NO_AUTO_VALUE_ON_ZERO');
+INSERT INTO socio (Id, Nombre, DNI, Edad, usuario, password, `Teléfono`, Foto) VALUES
+(0, 'Administrador', '', NULL, 'admin', '$2y$12$8eGm4Ol2rVEJQTyJlXQ.ceEP9Y/rbMSKf5KSa2hE7M7pk8DaYt6dO', '', '');
+SET SESSION sql_mode = @modo_sql_anterior;
+
 INSERT INTO socio (Nombre, Edad, usuario, password, `Teléfono`, Foto) VALUES
-('Laura Martínez Gómez', 29, 'laura.mg', '$2y$12$Zvgxhci/i6TmbqUXGKDvv.EF7ea9.rXy5nu/50yWL9ajFfRUBWvam', '612345678', 'imagenes/socios/socio1.png'),
-('Carlos Ruiz Navarro', 35, 'carlos.rn', '$2y$12$Zvgxhci/i6TmbqUXGKDvv.EF7ea9.rXy5nu/50yWL9ajFfRUBWvam', '623456789', 'imagenes/socios/socio2.png'),
-('Elena Fernández López', 42, 'elena.fl', '$2y$12$Zvgxhci/i6TmbqUXGKDvv.EF7ea9.rXy5nu/50yWL9ajFfRUBWvam', '634567890', 'imagenes/socios/socio3.png'),
-('Javier Sánchez Torres', 24, 'javier.st', '$2y$12$Zvgxhci/i6TmbqUXGKDvv.EF7ea9.rXy5nu/50yWL9ajFfRUBWvam', '645678901', 'imagenes/socios/socio4.png'),
-('Marta Jiménez Castro', 31, 'marta.jc', '$2y$12$Zvgxhci/i6TmbqUXGKDvv.EF7ea9.rXy5nu/50yWL9ajFfRUBWvam', '656789012', 'imagenes/socios/socio5.png'),
-('David Moreno Serrano', 38, 'david.ms', '$2y$12$Zvgxhci/i6TmbqUXGKDvv.EF7ea9.rXy5nu/50yWL9ajFfRUBWvam', '667890123', 'imagenes/socios/socio6.png');
+('Laura Martínez Gómez', 29, 'laura.mg', '$2y$12$ffd5F.syPgEkVFVVrchr5O/JYUwu5b8nW0wUl.ptaxA7LYFSAO5sa', '612345678', 'imagenes/socios/socio1.png'),
+('Carlos Ruiz Navarro', 35, 'carlos.rn', '$2y$12$ffd5F.syPgEkVFVVrchr5O/JYUwu5b8nW0wUl.ptaxA7LYFSAO5sa', '623456789', 'imagenes/socios/socio2.png'),
+('Elena Fernández López', 42, 'elena.fl', '$2y$12$ffd5F.syPgEkVFVVrchr5O/JYUwu5b8nW0wUl.ptaxA7LYFSAO5sa', '634567890', 'imagenes/socios/socio3.png'),
+('Javier Sánchez Torres', 24, 'javier.st', '$2y$12$ffd5F.syPgEkVFVVrchr5O/JYUwu5b8nW0wUl.ptaxA7LYFSAO5sa', '645678901', 'imagenes/socios/socio4.png'),
+('Marta Jiménez Castro', 31, 'marta.jc', '$2y$12$ffd5F.syPgEkVFVVrchr5O/JYUwu5b8nW0wUl.ptaxA7LYFSAO5sa', '656789012', 'imagenes/socios/socio5.png'),
+('David Moreno Serrano', 38, 'david.ms', '$2y$12$ffd5F.syPgEkVFVVrchr5O/JYUwu5b8nW0wUl.ptaxA7LYFSAO5sa', '667890123', 'imagenes/socios/socio6.png');
 
 -- Servicios disponibles en el club
 INSERT INTO servicio (`Descripción`, `Duración`, Precio) VALUES

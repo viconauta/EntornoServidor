@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/sesion.php';
 require_once __DIR__ . '/plantilla.php';
 require_once __DIR__ . '/modelo_testimonios.php';
 require_once __DIR__ . '/modelo_socios.php';
@@ -29,7 +30,10 @@ try {
     $socios = obtener_socios_desplegable($conexion);
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $autor_texto = obtener_post_cadena('autor');
+        exigir_acceso();
+        $autor_texto = es_administrador()
+            ? obtener_post_cadena('autor')
+            : (string) $_SESSION['usuario_id'];
         $contenido = obtener_post_cadena('contenido');
         $fecha = obtener_post_cadena('fecha');
 
@@ -77,10 +81,13 @@ mostrar_cabecera('Testimonios', 'testimonios', '../');
 <section class="tarjeta" aria-labelledby="titulo-form-testimonio">
     <h2 id="titulo-form-testimonio">Añadir nuevo testimonio</h2>
 
-    <?php if (count($socios) === 0) : ?>
+    <?php if (!isset($_SESSION['usuario_id'])) : ?>
+        <p class="texto-vacio">Inicia sesión para enviar un testimonio.</p>
+    <?php elseif (count($socios) === 0) : ?>
         <p class="texto-vacio">Necesitas registrar al menos un socio antes de añadir testimonios.</p>
     <?php else : ?>
         <form class="formulario-rejilla" action="testimonios.php" method="post">
+            <?php if (es_administrador()) : ?>
             <div class="campo">
                 <label for="testimonio-autor">Socio autor</label>
                 <select id="testimonio-autor" name="autor" required>
@@ -93,6 +100,7 @@ mostrar_cabecera('Testimonios', 'testimonios', '../');
                     <?php endforeach; ?>
                 </select>
             </div>
+            <?php endif; ?>
 
             <div class="campo">
                 <label for="testimonio-fecha">Fecha</label>

@@ -3,10 +3,13 @@ declare(strict_types=1);
 
 
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/sesion.php';
 require_once __DIR__ . '/plantilla.php';
 require_once __DIR__ . '/modelo_citas.php';
 require_once __DIR__ . '/modelo_socios.php';
 require_once __DIR__ . '/modelo_servicios.php';
+
+exigir_administrador();
 
 function mostrar_tabla_citas(array $lista_citas, int $anio_cal, int $mes_cal, string $dia_sel): void
 {
@@ -84,8 +87,14 @@ $hoy = date('Y-m-d');
 $anio_actual = (int) date('Y');
 $mes_actual = (int) date('n');
 
-$anio = obtener_get_entero('anio') ?? $anio_actual;
-$mes = obtener_get_entero('mes') ?? $mes_actual;
+$anio = obtener_get_entero('anio');
+if ($anio === null) {
+    $anio = $anio_actual;
+}
+$mes = obtener_get_entero('mes');
+if ($mes === null) {
+    $mes = $mes_actual;
+}
 if ($anio < 2000 || $anio > 2100) {
     $anio = $anio_actual;
 }
@@ -158,7 +167,9 @@ try {
                     $errores[] = 'Ese socio ya tiene otra cita asignada en la misma fecha y hora.';
                 } else {
                     insertar_cita($conexion, $socio_id, $servicio_id, $fecha, $hora_bd);
-                    [$anio_c, $mes_c] = explode('-', $fecha);
+                    $partes_fecha = explode('-', $fecha);
+                    $anio_c = $partes_fecha[0];
+                    $mes_c = $partes_fecha[1];
                     redirigir_prg(
                         'citas.php?anio=' . (int) $anio_c
                         . '&mes=' . (int) $mes_c
@@ -314,7 +325,9 @@ mostrar_cabecera('Citas', 'citas', '../');
 
                     for ($dia_num = 1; $dia_num <= $dias_en_mes; $dia_num++) :
                         $fecha_celda = sprintf('%04d-%02d-%02d', $anio, $mes, $dia_num);
-                        $citas_del_dia = $citas_por_dia[$fecha_celda] ?? [];
+                        $citas_del_dia = isset($citas_por_dia[$fecha_celda])
+                            ? $citas_por_dia[$fecha_celda]
+                            : [];
                         $num_citas = count($citas_del_dia);
 
                         $clases = ['celda-dia'];

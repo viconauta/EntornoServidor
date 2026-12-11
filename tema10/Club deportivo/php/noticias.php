@@ -3,8 +3,11 @@ declare(strict_types=1);
 
 
 require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/sesion.php';
 require_once __DIR__ . '/plantilla.php';
 require_once __DIR__ . '/modelo_noticias.php';
+
+exigir_acceso();
 
 $conexion = null;
 $noticias = [];
@@ -16,7 +19,10 @@ if ($ok_get === 'creada') {
     $mensaje_exito = 'Noticia guardada correctamente.';
 }
 
-$pagina_actual = obtener_get_entero('pagina') ?? 1;
+$pagina_actual = obtener_get_entero('pagina');
+if ($pagina_actual === null) {
+    $pagina_actual = 1;
+}
 $total_noticias = 0;
 $total_paginas = 1;
 
@@ -30,6 +36,7 @@ try {
     $conexion = conectar_bd();
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        exigir_administrador();
         $titulo = obtener_post_cadena('titulo');
         $contenido = obtener_post_cadena('contenido');
         $fecha = obtener_post_cadena('fecha');
@@ -87,11 +94,14 @@ mostrar_cabecera('Noticias', 'noticias', '../');
 
 <div class="cabecera-seccion">
     <h1>Noticias del Club</h1>
-    <p>Publica novedades para los socios y navega por todas las noticias registradas (4 por página).</p>
+    <p><?php echo es_administrador()
+        ? 'Publica novedades para los socios y navega por todas las noticias registradas (4 por página).'
+        : 'Consulta todas las noticias registradas (4 por página).'; ?></p>
 </div>
 
 <?php mostrar_mensajes_estado($mensaje_exito, $errores); ?>
 
+<?php if (es_administrador()) : ?>
 <section class="tarjeta" aria-labelledby="titulo-form-noticia">
     <h2 id="titulo-form-noticia">Publicar nueva noticia</h2>
 
@@ -124,6 +134,7 @@ mostrar_cabecera('Noticias', 'noticias', '../');
         </div>
     </form>
 </section>
+<?php endif; ?>
 
 <section class="tarjeta" aria-labelledby="titulo-listado-noticias">
     <div class="cabecera-bloque cabecera-con-enlace">

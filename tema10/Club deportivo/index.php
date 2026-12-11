@@ -30,11 +30,18 @@ mostrar_cabecera('Inicio', 'inicio', '');
 <section class="portada-bienvenida">
     <div>
         <h1>Bienvenido al Club Deportivo Atlántida</h1>
-        <p>Panel de gestión para administrar socios, servicios deportivos, agenda de citas, testimonios y noticias del club.</p>
+        <p>Consulta las noticias, los servicios y la actividad del Club Deportivo Atlántida.</p>
     </div>
     <div class="accesos-rapidos">
-        <a class="boton boton-primario" href="php/citas.php">Ver calendario de citas</a>
-        <a class="boton boton-secundario" href="php/socios.php">Gestionar socios</a>
+        <?php if (es_administrador()) : ?>
+            <a class="boton boton-primario" href="php/citas.php">Ver calendario de citas</a>
+            <a class="boton boton-secundario" href="php/socios.php">Gestionar socios</a>
+        <?php elseif (es_socio()) : ?>
+            <a class="boton boton-primario" href="php/mis_citas.php">Consultar mis citas</a>
+            <a class="boton boton-secundario" href="php/datos_personales.php">Mis datos personales</a>
+        <?php else : ?>
+            <a class="boton boton-primario" href="php/acceder.php">Acceder</a>
+        <?php endif; ?>
     </div>
 </section>
 
@@ -46,7 +53,9 @@ mostrar_cabecera('Inicio', 'inicio', '');
             <h2 id="titulo-ultimas-noticias">Últimas noticias publicadas</h2>
             <p class="subtitulo-bloque">Las 3 publicaciones más recientes ya activas en el club.</p>
         </div>
-        <a class="enlace-ver-todo" href="php/noticias.php">Ver todas las noticias &rarr;</a>
+        <?php if (isset($_SESSION['usuario_id'])) : ?>
+            <a class="enlace-ver-todo" href="php/noticias.php">Ver todas las noticias &rarr;</a>
+        <?php endif; ?>
     </div>
 
     <?php if (count($ultimas_noticias) === 0) : ?>
@@ -64,10 +73,12 @@ mostrar_cabecera('Inicio', 'inicio', '');
                         </span>
                         <h3><?php echo escapar_html((string) $noticia['Titulo']); ?></h3>
                         <p><?php echo escapar_html(recortar_texto((string) $noticia['Contenido'], 140)); ?></p>
-                        <a class="boton boton-secundario"
-                           href="php/noticia_detalle.php?id=<?php echo (int) $noticia['Id']; ?>">
-                            Leer noticia completa
-                        </a>
+                        <?php if (isset($_SESSION['usuario_id'])) : ?>
+                            <a class="boton boton-secundario"
+                               href="php/noticia_detalle.php?id=<?php echo (int) $noticia['Id']; ?>">
+                                Leer noticia completa
+                            </a>
+                        <?php endif; ?>
                     </div>
                 </article>
             <?php endforeach; ?>
