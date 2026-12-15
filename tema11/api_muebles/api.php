@@ -10,7 +10,8 @@ if ($metodo !== 'GET') {
     responder(405, ['Error' => 'Metodo no permitido']);
 }
 
-$sql = 'select id, title, conpany, image, price from mobiliario';
+$conexion = conectar();
+$sql = 'select id, title, company, image, price from mobiliario';
 $resultado = $conexion->query($sql);
 $muebles = $resultado->fetch_all(MYSQLI_ASSOC);
 
